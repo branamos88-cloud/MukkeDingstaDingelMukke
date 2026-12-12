@@ -1,0 +1,11 @@
+Mukke Studio • Android
+
+Der MP3-Export nutzt LAME (https://lame.sourceforge.net/) über den JavaScript-Port lamejs von Alex Zhukov, @breezystack/lamejs 1.2.7 (LGPL-3.0). Es wurden keine Änderungen an der Bibliothek vorgenommen.
+
+Quellcode und Bauanleitung für diese Version der Bibliothek:
+https://github.com/gideonstele/lamejs/tree/1fb0ef5fa177413107e2e107d054a9b994e3f79c
+
+Der Quellcode der App und die Anleitung zum Austausch der Bibliothek liegen im zugehörigen Release:
+https://github.com/branamos88-cloud/MukkeDingstaDingelMukke/releases
+
+Änderungen und erneutes Verknüpfen der Bibliothek sowie Reverse Engineering zur Fehlersuche an solchen Änderungen sind gestattet. Die Lizenztexte der gebündelten Komponenten folgen.

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="theme-color" content="#101012">
+  <title>Tunee // Workbench</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" as="font" href="/vendor/inter.woff2" crossorigin>
+  <link rel="stylesheet" href="/studio.css">
+  <script type="module" src="/dual-pane-app.js"></script>
+</head>
+<body>
+<div class="dual-studio-shell" id="studio">
+  <header class="studio-topbar">
+    <h1 class="wordmark" aria-label="TUNEE // WORKBENCH"><img src="/assets/mark.svg" alt="">tunee<span>// Workbench</span></h1>
+    <span class="divider"></span>
+    <button id="projectPicker" class="plain project-name" title="Projekte und Verlauf">
+      <i data-icon="folder"></i><span id="projectName">Atze030 Saga 01</span><i data-icon="chevron-down"></i>
+    </button>
+    <span class="spacer"></span>
+    <button class="plain status" data-open="settings" title="Gateway und Geräte"><span id="gatewayLed"></span><span id="gatewayStatus">Gateway prüfen</span></button>
+    <button id="btnSyncAll" class="icon-button" title="Workbench synchronisieren" aria-label="Workbench synchronisieren"><i data-icon="refresh-cw"></i></button>
+    <button class="icon-button" data-open="settings" title="Studio-Einstellungen" aria-label="Studio-Einstellungen"><i data-icon="settings"></i></button>
+    <span class="divider"></span>
+    <button class="primary export-btn" data-open="exportDialog" id="btnExport" aria-label="Exportieren" disabled><i data-icon="download"></i><span>Exportieren</span></button>
+  </header>
+
+  <nav class="mobile-nav" aria-label="Studio">
+    <button data-view="chat" class="active"><i data-icon="sparkles"></i>Chat</button>
+    <button data-view="lyrics"><i data-icon="notebook-pen"></i>Lyrics</button>
+    <button data-view="tabMixer"><i data-icon="sliders-vertical"></i>Mixer</button>
+    <button data-view="tabStoryboard"><i data-icon="clapperboard"></i>Szenen</button>
+    <button data-view="tabGallery3d"><i data-icon="box"></i>3D</button>
+    <button data-view="tabClearance"><i data-icon="shield-check"></i>ISRC</button>
+  </nav>
+
+  <main class="dual-pane-grid">
+    <section class="pane pane-left mobile-visible" aria-label="Studio-Assistent">
+      <div class="pane-head">
+        <nav class="tabs" aria-label="Assistent">
+          <button class="active" data-view="chat"><i data-icon="sparkles"></i>Studio-Chat</button>
+          <button data-view="lyrics"><i data-icon="notebook-pen"></i>Lyrics</button>
+        </nav>
+        <span class="spacer"></span>
+        <button class="icon-button" id="btnHistory" title="Verlauf" aria-label="Verlauf"><i data-icon="history"></i></button>
+        <button class="icon-button" id="btnNewChat" title="Neues Projekt" aria-label="Neues Projekt"><i data-icon="square-pen"></i></button>
+      </div>
+      <div class="tab-panel active" id="chat">
+        <div id="chatStream" class="chat-stream" role="log" aria-live="polite">
+          <div class="welcome" id="welcome">
+            <img class="resonance" alt="" src="/assets/resonance.webp" fetchpriority="high">
+            <h2>Was möchtest du kreieren?</h2>
+            <p>Beschreibe deine Idee oder wähle einen Einstieg.</p>
+            <div class="suggestions">
+              <button data-start="song"><i data-icon="music-2"></i>Song erstellen</button>
+              <button data-start="lyrics"><i data-icon="pen-line"></i>Lyrics schreiben</button>
+              <button data-start="scene"><i data-icon="clapperboard"></i>Storyboard planen</button>
+            </div>
+          </div>
+        </div>
+        <form class="composer-box" id="composer">
+          <textarea id="chatPromptInput" rows="2" maxlength="8000" aria-label="Nachricht an den Studio-Assistenten" placeholder="Beschreibe deinen Song, Sound oder eine Szene …"></textarea>
+          <div class="composer-actions">
+            <button class="icon-button" type="button" title="Audio importieren" aria-label="Audio importieren" data-import><i data-icon="plus"></i></button>
+            <label class="engine-select" title="Audio-Engine auswählen">
+              <i data-icon="audio-lines"></i><span id="engineName">Lokaler Synth</span><i data-icon="chevron-down"></i>
+              <select id="engineSelect" aria-label="Audio-Engine">
+                <option value="synth">Lokaler Synth</option>
+                <option value="ace_step_1_5">ACE-Step 1.5</option>
+                <option value="yue2_3b">YuE2-3B</option>
+                <option value="heartmula_3b">HeartMuLa 3B</option>
+                <option value="musicgen_large">MusicGen Large</option>
+                <option value="adapter_tunee_mcp" hidden>Tunee MCP</option>
+                <option value="adapter_custom_openapi" hidden>Custom OpenAPI</option>
+              </select>
+            </label>
+            <label class="fast-mode" title="Fast Mode: direkt erstellen, ohne Rückfragen">
+              <input type="checkbox" id="chkFastMode" checked><i data-icon="zap"></i><span>Fast Mode</span>
+            </label>
+            <button class="primary send" title="Senden (Enter)" id="btnSendTurn" type="submit" aria-label="Senden und orchestrieren"><i data-icon="arrow-up"></i></button>
+          </div>
+        </form>
+        <button id="miniPlayer" class="mini-player" data-view="tabMixer"><img alt="" src="/assets/drive.webp"><span>Zum Stem-Mixer</span><i data-icon="audio-lines"></i></button>
+      </div>
+      <div class="tab-panel padded" id="lyrics">
+        <div class="inline"><h2>Lyrics-Editor</h2><span class="spacer"></span><small id="lyricCount"></small></div>
+        <div class="tag-buttons" id="sectionTags"></div>
+        <input type="file" accept=".lrc,.txt,text/plain" id="lyricFile" hidden>
+        <textarea id="lyricText" maxlength="30000" spellcheck="true" aria-label="Songtext" placeholder="Schreibe oder füge deinen Songtext ein …"></textarea>
+        <label>Stil &amp; Produktion<input type="text" id="lyricStyle" maxlength="400" placeholder="Genre, BPM, Instrumente, Stimme"></label>
+        <div class="inline wrap"><button class="secondary" id="structure"><i data-icon="wand-sparkles"></i>Strukturieren</button>
+          <button class="primary" id="useLyrics"><i data-icon="music-2"></i>Im Chat nutzen</button></div>
+      </div>
+    </section>
+
+    <section class="pane pane-right" aria-label="Interaktive Workbench">
+      <div class="pane-head">
+        <nav class="tabs" aria-label="Workbench">
+          <button class="active" data-view="tabMixer"><i data-icon="sliders-vertical"></i>Stem-Mixer</button>
+          <button data-view="tabStoryboard"><i data-icon="clapperboard"></i>Storyboard</button>
+          <button data-view="tabGallery3d"><i data-icon="box"></i>3D-Galerie</button>
+          <button data-view="tabClearance"><i data-icon="shield-check"></i>Clearance</button>
+        </nav>
+        <span class="spacer"></span>
+        <button class="icon-button" id="btnFocus" title="Workbench vergrößern" aria-label="Workbench vergrößern"><i data-icon="maximize"></i></button>
+      </div>
+
+      <div id="tabMixer" class="tab-panel active">
+        <div class="track-info">
+          <button id="cover" class="cover" title="Takes und Verlauf" aria-label="Takes und Verlauf"><img src="/assets/drive.webp" alt=""></button>
+          <div class="track-meta">
+            <div class="inline"><h2 id="trackTitle">Midnight Drive</h2><button class="icon-button" id="editTrack" title="Track bearbeiten" aria-label="Track bearbeiten"><i data-icon="pencil"></i></button></div>
+            <div class="song-details" id="songDetails"></div>
+          </div>
+          <span class="spacer"></span>
+          <button class="secondary" data-import title="Audio importieren" aria-label="Audio importieren"><i data-icon="upload"></i><span>Audio importieren</span></button>
+          <button class="secondary" data-open="tools" title="Audio-Tools" aria-label="Audio-Tools"><i data-icon="wand-sparkles"></i><span>Audio-Tools</span><i data-icon="chevron-down"></i></button>
+          <input type="file" accept="audio/wav,audio/mpeg,audio/flac,audio/ogg,.wav,.mp3,.flac,.ogg" hidden id="importAudio" multiple>
+        </div>
+        <div class="mix-grid" id="mixGrid">
+          <div class="mixer-header">
+            <div class="track-count"><i data-icon="layers"></i><span id="stemCount">Spuren</span></div>
+            <span class="spacer"></span>
+            <button class="icon-button" title="Herauszoomen" id="zoomOut" aria-label="Herauszoomen"><i data-icon="zoom-out"></i></button>
+            <button class="icon-button" title="Hineinzoomen" id="zoomIn" aria-label="Hineinzoomen"><i data-icon="zoom-in"></i></button>
+          </div>
+          <div class="stems-list" id="stemsContainer"></div>
+          <div id="waveScroll" class="wave-scroll">
+            <div class="timeline" id="timeline" tabindex="0" role="slider" aria-label="Wiedergabeposition" aria-valuemin="0">
+              <div class="ruler" id="ruler"></div>
+              <div class="waveforms" id="waveforms"></div>
+              <div id="loopArea" hidden></div><div id="playhead" hidden></div>
+            </div>
+          </div>
+          <div id="mixEmpty" class="empty">
+            <i data-icon="audio-waveform"></i><span id="mixMessage">Projekt wird geladen …</span>
+            <button class="secondary" data-import hidden>Audio importieren</button>
+          </div>
+        </div>
+        <p id="timedLine" hidden></p>
+        <div class="transport">
+          <div class="clock"><time id="mixerClock">00:00.0</time><span>/</span><time id="mixerLength">00:00</time></div>
+          <div class="transport-buttons">
+            <button id="btnLoop" class="icon-button" title="Loop ein/aus" aria-pressed="false" aria-label="Loop"><i data-icon="repeat"></i></button>
+            <button id="btnRewind" class="icon-button" title="Zum Anfang" aria-label="Zum Anfang"><i data-icon="skip-back"></i></button>
+            <button id="btnMixerPlayPause" class="primary play-btn" aria-label="Abspielen" title="Abspielen (Leertaste)" disabled><i data-icon="play"></i></button>
+            <button id="btnMixerStop" class="icon-button" title="Stopp" aria-label="Stopp"><i data-icon="square"></i></button>
+            <button class="icon-button" data-open="playSettings" title="Tempo, Pitch und Loop-Marker" aria-label="Tempo, Pitch und Loop-Marker"><i data-icon="sliders-horizontal"></i></button>
+          </div>
+          <div class="volume">
+            <button id="volumeMute" class="icon-button" title="Stummschalten" aria-label="Stummschalten"><i data-icon="volume-2"></i></button>
+            <input type="range" id="mainVolume" value="80" min="0" max="100" aria-label="Master-Lautstärke">
+          </div>
+        </div>
+      </div>
+
+      <div id="tabStoryboard" class="tab-panel padded">
+        <div class="inline"><h2>Storyboard &amp; Lip-Sync</h2><span class="spacer"></span><button class="secondary" id="pickVideo"><i data-icon="video"></i>Video laden</button></div>
+        <input id="localVideo" type="file" accept="video/*" hidden>
+        <div class="video-stage">
+          <video id="storyboardVideo" controls playsinline hidden></video>
+          <div class="empty" id="videoEmpty"><i data-icon="clapperboard"></i>Lokales Video zur Vorschau laden</div>
+          <div id="videoHud" hidden><span id="hudMotionType"></span><span id="hudCamera"></span></div>
+        </div>
+        <div class="inline wrap"><button class="secondary" id="buildScenes"><i data-icon="wand-sparkles"></i>Im Takt planen</button>
+        <button id="addScene" class="secondary"><i data-icon="plus"></i>Szene</button><span class="spacer"></span><small id="sceneCount"></small></div>
+        <div id="storyboardCards" class="storyboard-cards"></div>
+      </div>
+
+      <div id="tabGallery3d" class="tab-panel padded">
+        <div class="inline wrap"><h2>3D-Charaktere</h2><span class="spacer"></span><select id="characterSelect" aria-label="Charakter"><option value="">Lokales Modell</option></select>
+          <button class="secondary" id="btnLoadGlb"><i data-icon="box"></i>GLB laden</button></div>
+        <input type="file" id="glbFile" accept=".glb" hidden>
+        <div id="threeViewport"><div class="empty" id="threeEmpty"><i data-icon="move-3d"></i>Wähle ein eingebettetes GLB-Modell aus.</div></div>
+        <p class="hint" id="glbDetails">Drehen durch Ziehen · Zoomen mit zwei Fingern oder Mausrad. Lokale Dateien bleiben im Browser.</p>
+      </div>
+
+      <div id="tabClearance" class="tab-panel padded">
+        <h2>ISRC &amp; Clearance</h2>
+        <p class="hint">Lokaler Nachweis mit SHA-256-Fingerabdruck. Der ISRC ist ein Entwurf, keine Registrierung oder Bestätigung von Rechten.</p>
+        <form id="clearanceForm" class="form-stack">
+          <label>Track-Titel<input id="clearanceTitle" required maxlength="120"></label>
+          <label>Artist / Rechteinhaber<input id="clearanceArtist" value="Atze030" required maxlength="120"></label>
+          <div class="field-row"><label>Ländercode<input id="country" value="DE" required pattern="[a-zA-Z]{2}" maxlength="2"></label>
+            <label>Registranten-Code<input id="registrant" value="ATZ" required pattern="[a-zA-Z0-9]{3}" maxlength="3"></label></div>
+          <label>Master-Datei<input id="clearanceAudioPath" placeholder="Aktuellen Mix an das eigene Gateway senden"></label>
+          <button class="primary" id="btnIssueIsrc"><i data-icon="shield-check"></i>ISRC &amp; PDF erzeugen</button>
+        </form>
+        <div class="result" id="clearanceResult" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="projectDialog" aria-label="Verlauf">
+  <div class="inline"><h2>Projekte &amp; Verlauf</h2><span class="spacer"></span><button class="secondary" data-open="newProject"><i data-icon="plus"></i>Neu</button></div>
+  <input type="search" id="searchProjects" placeholder="Lokal suchen …" aria-label="Projekte durchsuchen">
+  <div id="projectList" class="list"></div>
+  <h3>Takes in diesem Projekt</h3>
+  <div id="takeList" class="list"></div>
+</dialog>
+<dialog id="newProject" aria-label="Neues Projekt">
+  <form class="form-stack" id="projectForm">
+    <h2>Neues Projekt</h2>
+    <label>Projektname<input id="newName" required maxlength="64" placeholder="Name des Projekts"></label>
+    <label>Projekt-ID<input id="projectIdInput" required minlength="2" maxlength="64" pattern="[a-zA-Z0-9_\-]+"></label>
+    <button class="primary">Projekt erstellen</button>
+  </form>
+</dialog>
+<dialog id="trackDialog" aria-label="Track bearbeiten">
+  <form class="form-stack" id="trackForm">
+    <h2>Track bearbeiten</h2>
+    <label>Titel<input id="editTitle" maxlength="120" required></label>
+    <div class="field-row"><label>BPM<input type="number" id="editBPM" min="60" max="220" required></label>
+      <label>Tonart<select id="editKey"></select></label></div>
+    <label id="scoreStyle">Synth-Stil<select id="editStyle"><option>Synthwave</option><option>House</option><option>Drill</option><option>Lo-Fi</option><option>Ambient</option></select></label>
+    <p class="hint" id="trackSource"></p>
+    <button class="primary">Speichern</button>
+  </form>
+</dialog>
+<dialog id="settings" aria-label="Studio-Einstellungen">
+  <h2>Studio-Einstellungen</h2>
+  <label>Projekt-ID<input id="settingsId" readonly></label>
+  <label>FastAPI-Gateway<input id="apiBaseUrl" readonly></label>
+  <div class="inline"><button class="secondary" id="syncSettings"><i data-icon="refresh-cw"></i>Synchronisieren</button><small id="orchestratorMode"></small></div>
+  <div id="capabilities" class="list"></div>
+  <p id="webgpuStatus" class="hint"></p>
+  <p class="hint">Modelle und Zugangsdaten werden ausschließlich auf dem Gateway eingerichtet. Der lokale Synth erzeugt instrumentale Takes mit sechs Stimmen – ohne KI oder Upload.</p>
+</dialog>
+<dialog id="exportDialog" aria-label="Exportieren">
+  <h2>Exportieren</h2>
+  <p id="exportInfo" class="hint"></p>
+  <div class="list" id="exportChoices">
+    <button data-file="wav"><i data-icon="file-audio"></i>Mixdown WAV<small>PCM · 16 Bit</small></button>
+    <button data-file="mp3"><i data-icon="music"></i>Mixdown MP3<small>320 kbit/s</small></button>
+    <button data-file="zip"><i data-icon="archive"></i>Alle Einzelspuren<small>ZIP · WAV</small></button>
+    <button data-file="json"><i data-icon="file-text"></i>TrackSpec &amp; Storyboard<small>JSON</small></button>
+  </div>
+  <h3>Einzelspuren</h3><div id="exportTracks" class="list"></div>
+</dialog>
+<dialog id="toolConsent" aria-label="Übertragung bestätigen">
+  <h2>Übertragung bestätigen</h2>
+  <p id="toolInfo" class="hint"></p>
+  <div class="inline"><button class="secondary" id="skipTool">Abbrechen</button><span class="spacer"></span><button class="primary" id="allowTool">Einmal senden</button></div>
+</dialog>
+<dialog id="playSettings" aria-label="Wiedergabe">
+  <form id="playForm" class="form-stack">
+    <h2>Wiedergabe</h2>
+    <div class="field-row"><label>Geschwindigkeit<select id="rate"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
+      <label>Pitch (Halbtöne)<input id="pitch" type="number" min="-12" max="12" value="0" required></label></div>
+    <p class="hint">Wie bei einem Plattenspieler verändern beide Regler die Abspielrate. Der Export bleibt im Originaltempo.</p>
+    <div class="field-row"><label>Loop-Start (s)<input id="loopStart" type="number" min="0" step="any" required></label>
+      <label>Loop-Ende (s)<input id="loopEnd" type="number" min="0" step="any" required></label></div>
+    <label class="check"><input type="checkbox" id="loopEnabled">Loop aktiv</label>
+    <button class="primary">Übernehmen</button>
+  </form>
+</dialog>
+<dialog id="tools" aria-label="Audio-Tools">
+  <h2>Audio-Tools</h2>
+  <p class="hint">Diese Werkzeuge senden die gewählte Aufnahme an das eigene Gateway. Modelle müssen dort installiert sein.</p>
+  <div class="field-row"><select id="demucsCount" aria-label="Anzahl der Spuren"><option value="6">6 Spuren</option><option value="4">4 Spuren</option><option value="2">2 Spuren</option></select>
+    <button class="primary" id="btnTriggerDemucs"><i data-icon="split"></i>Mit Demucs trennen</button></div>
+  <div class="list">
+    <button id="loadManifest"><i data-icon="layers"></i>Letzte Trennung laden</button>
+    <button data-open="voiceDialog"><i data-icon="mic"></i>Stimme konvertieren<small>RVC v2</small></button>
+    <button data-open="midiDialog"><i data-icon="piano"></i>MIDI &amp; Mastering<small>Basic Pitch</small></button>
+  </div>
+  <p class="hint" id="demucsStatus"></p>
+</dialog>
+<dialog id="voiceDialog" aria-label="Stimme konvertieren">
+  <form class="form-stack" id="voiceForm">
+    <h2>Stimme konvertieren</h2>
+    <p class="hint">RVC v2 nutzt den Gesang der Demucs-Trennung. Nur vorab freigegebene Modelle sind zulässig.</p>
+    <label>Profil-ID<input id="voiceId" placeholder="vp_… oder neues Profil hochladen"></label>
+    <details><summary>Neues Stimmprofil</summary>
+      <label>Profilname<input id="voiceName" maxlength="120"></label>
+      <label>Modell<input id="voiceModel" type="file" accept=".pth"></label>
+      <label>Index (optional)<input id="voiceIndex" type="file" accept=".index"></label>
+    </details>
+    <div class="field-row"><label>Pitch (Halbtöne)<input type="number" min="-12" max="12" value="0" id="voicePitch" required></label>
+      <label>F0-Methode<select id="f0"><option>harvest</option><option>crepe</option></select></label></div>
+    <label class="check"><input type="checkbox" id="consent" required>Ich bestätige die Einwilligung des Stimminhabers.</label>
+    <button class="primary">Konvertieren &amp; remixen</button>
+    <div id="voiceResult" class="result"></div>
+  </form>
+</dialog>
+<dialog id="midiDialog" aria-label="MIDI und Mastering">
+  <form id="midiForm" class="form-stack">
+    <h2>MIDI &amp; Mastering</h2>
+    <p class="hint">Basic Pitch extrahiert MIDI aus dem Master. Für Matchering zusätzlich einen Referenztitel wählen.</p>
+    <label>Referenz-Audio (optional)<input type="file" id="reference" accept="audio/*"></label>
+    <button class="primary">Verarbeiten</button>
+    <div id="midiResult" class="result"></div>
+  </form>
+</dialog>
+<dialog id="sceneDialog" aria-label="Storyboard-Szene">
+  <form id="sceneForm" class="form-stack">
+    <h2>Storyboard-Szene</h2>
+    <div class="field-row"><label>Start (s)<input type="number" id="sceneStart" min="0" step="any" required></label>
+      <label>Ende (s)<input type="number" id="sceneEnd" min="0" step="any" required></label></div>
+    <label>Bewegung<select id="motion"><option value="b_roll_cinematic">Cinematic B-Roll</option><option value="lip_sync_performance">Gesang · Lip-Sync</option><option value="dance_choreography">Choreografie</option></select></label>
+    <label>Kamera<input id="camera" required minlength="3" maxlength="160"></label>
+    <label>Bildbeschreibung<textarea id="scenePrompt" required minlength="10" maxlength="600" rows="4"></textarea></label>
+    <div class="inline"><button class="secondary" id="deleteScene" type="button">Löschen</button><span class="spacer"></span><button class="primary">Speichern</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
