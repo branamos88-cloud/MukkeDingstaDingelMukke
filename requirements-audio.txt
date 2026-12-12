@@ -1,0 +1,11 @@
+# Optional: install torch and torchaudio for the target host first.
+# Use separate environments for the ACE-Step 1.5 and HeartMuLa SDKs.
+demucs==4.0.1
+basic-pitch==0.4.0
+matchering>=2.0.6,<3
+numpy>=1.23.5,<2
+scipy>=1.14,<1.16
+# Keep Demucs on the torchaudio I/O backend, before the switch to TorchCodec.
+torch>=2.6,<2.9
+torchaudio>=2.6,<2.9
+transformers>=5.22.2,<6
