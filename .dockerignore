@@ -25,3 +25,4 @@ build
 **/*.idsig
 **/*.apk
 .android-sdk
+release

@@ -10,7 +10,7 @@ Pakete A, B und D: FastAPI, SQLite, Audio-Adapter und eine installierbare deutsc
 
 ## Android-App (Galaxy S10 / Android 12)
 
-**Installieren:** [Mukke Studio 0.1.0 herunterladen](https://github.com/branamos88-cloud/MukkeDingstaDingelMukke/releases/download/v0.1.0/Mukke-Studio-v0.1.0.apk) · [SHA-256 und Signaturzertifikat prüfen](https://github.com/branamos88-cloud/MukkeDingstaDingelMukke/releases/tag/v0.1.0).
+**Installieren:** [Mukke Studio 0.1.0.apk direkt herunterladen](https://github.com/branamos88-cloud/MukkeDingstaDingelMukke/blob/v0.1.0/release/Mukke-Studio-v0.1.0.apk?raw=true) · [SHA-256 prüfen](https://github.com/branamos88-cloud/MukkeDingstaDingelMukke/blob/v0.1.0/release/SHA256SUMS.txt) · [Release-Notizen und Signaturzertifikat](https://github.com/branamos88-cloud/MukkeDingstaDingelMukke/releases/tag/v0.1.0).
 
 Die signierte APK lässt sich auf Android 10 und neuer direkt installieren; auf dem Galaxy S10 läuft sie ohne Rechner, Android Studio, Browser-Download nach dem Start, Konto oder Server. Android fragt beim Öffnen der heruntergeladenen APK möglicherweise nach **„Unbekannte Apps installieren“** für die jeweilige Download-App. Das ist eine Systemeinstellung für genau diese Quelle. Nach der Installation benötigt Mukke Studio weder Internet- noch Mikrofon- oder pauschale Speicherberechtigungen.
 
@@ -19,7 +19,7 @@ Die signierte APK lässt sich auf Android 10 und neuer direkt installieren; auf 
 * Dateien im Systemdialog ausdrücklich auswählen (für vollständig lokale Verarbeitung „Auf diesem Gerät“ verwenden; ein bewusst gewählter Cloud-Dateianbieter kann seinen eigenen Dienst verwenden); Medien werden in die lokale App-Datenbank kopiert. Audio-Exporte und PDFs liegen unter `Downloads/Mukke Studio`.
 * Projekte und importierte Aufnahmen verbleiben im privaten App-/WebView-Speicher des Geräts. Dieser ist nicht Ende-zu-Ende-verschlüsselt. **Vor der Deinstallation/Zurücksetzung exportieren**: Sie löscht lokale Projekte. Android-Backups sind aus.
 * Beim Update die APK aus dem GitHub-Release über die bestehende Installation installieren; die Versionssignatur bleibt dieselbe.
-* [SHA-256-Datei, öffentliches Signaturzertifikat und Quellcode](https://github.com/branamos88-cloud/MukkeDingstaDingelMukke/releases/tag/v0.1.0) sind im Release beigelegt. Lizenztexte einschließlich LGPL-3.0 und austauschbarer MP3-Komponente finden sich auch in der App unter **Einstellungen → Lizenzen & Quellcode**.
+* [Prüfsummen und öffentliches Signaturzertifikat](https://github.com/branamos88-cloud/MukkeDingstaDingelMukke/tree/v0.1.0/release) sowie der vollständige Quellcode liegen im Versionstag und GitHub-Release. Lizenztexte einschließlich LGPL-3.0 und austauschbarer MP3-Komponente finden sich auch in der App unter **Einstellungen → Lizenzen & Quellcode**.
 
 ### Android selbst bauen
 
@@ -31,7 +31,7 @@ npm run android
 npm run test:android
 ```
 
-`npm run android` erstellt die APK in `build/release/`. Die Android-API-35-Platform, AOSP-aapt2/zipalign/apksigner/D8 sowie der ECJ-Compiler werden vor Gebrauch per festem Git-Blob bzw. npm-SHA-512 geprüft. Der Release-Schlüssel und ein zufälliges Kennwort bleiben standardmäßig außerhalb des Repositories unter `~/.config/mukke-studio/`. **Diesen privaten Schlüssel und das Kennwort sicher und getrennt sichern**: Eine APK mit einem anderen Schlüssel kann nicht über diese Installation aktualisiert werden. Niemals Keystore/Kennwort veröffentlichen. Für einen eigenen Schlüssel lassen sich `MUKKE_ANDROID_KEYSTORE`, `MUKKE_ANDROID_ALIAS`, `MUKKE_ANDROID_STOREPASS` und optional `MUKKE_ANDROID_KEYPASS` setzen.
+`npm run android` erstellt die APK samt Prüfsummen und öffentlichem Zertifikat in `release/`; diese geprüften Dateien sind zugleich direkt aus GitHub herunterladbar. Die Android-API-35-Platform, AOSP-aapt2/zipalign/apksigner/D8 sowie der ECJ-Compiler werden vor Gebrauch per festem Git-Blob bzw. npm-SHA-512 geprüft. Der Release-Schlüssel und ein zufälliges Kennwort bleiben standardmäßig außerhalb des Repositories unter `~/.config/mukke-studio/`. **Diesen privaten Schlüssel und das Kennwort sicher und getrennt sichern**: Eine APK mit einem anderen Schlüssel kann nicht über diese Installation aktualisiert werden. Niemals Keystore/Kennwort veröffentlichen. Für einen eigenen Schlüssel lassen sich `MUKKE_ANDROID_KEYSTORE`, `MUKKE_ANDROID_ALIAS`, `MUKKE_ANDROID_STOREPASS` und optional `MUKKE_ANDROID_KEYPASS` setzen.
 
 Der Chromium-Test deckt die Android-WebView-Oberfläche, Exportdateien, die PDF-Prüfsumme, lokale Speicherung und Offline-Neustart ab; die native Ein-Datei-/Download-Brücke wird dabei über eine **nur im Test verwendete Dateiausgabe** geprüft. **Kein physischer Galaxy-S10- oder Samsung-WebView-Test** wird behauptet.
 

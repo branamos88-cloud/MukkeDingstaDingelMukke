@@ -27,5 +27,7 @@ node_modules/
 *.p12
 *.pk8
 *.pem
+!release/*.pem
 *.idsig
 *.apk
+!release/*.apk

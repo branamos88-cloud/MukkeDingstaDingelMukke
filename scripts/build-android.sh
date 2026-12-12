@@ -116,14 +116,19 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
     if 'src="/' in page or 'href="/' in page or "url('/" in page:
         raise SystemExit('Unerwarteter externer Dienst in der APK.')
 PY
-mkdir -p "$ROOT/build/release"
-cp "$APK" "$ROOT/build/release/"
+mkdir -p "$ROOT/release"
+cp "$APK" "$ROOT/release/"
 "$KEYTOOL" -exportcert -rfc -keystore "$KEYSTORE" -storepass:env MUKKE_ANDROID_STOREPASS \
-  -alias "$ALIAS" -file "$ROOT/build/release/Mukke-Studio-signing-certificate.pem"
+  -alias "$ALIAS" -file "$ROOT/release/Mukke-Studio-signing-certificate.pem"
+python3 - "$ROOT/release/Mukke-Studio-signing-certificate.pem" <<'PY'
+import pathlib, sys
+path = pathlib.Path(sys.argv[1])
+path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n"))
+PY
 fingerprint="$(sed -n 's/.*certificate SHA-256 digest: //p' "$BUILD/apk-signature.txt" | head -n 1)"
 [[ "$fingerprint" =~ ^[a-f0-9]{64}$ ]] || { echo 'Signatur-Fingerabdruck fehlt.' >&2; exit 1; }
-printf '%s  %s\n' "$fingerprint" 'Mukke-Studio-signing-certificate.pem' > "$ROOT/build/release/SIGNING-CERTIFICATE-SHA256.txt"
-(cd "$ROOT/build/release" && sha256sum "$(basename "$APK")" > SHA256SUMS.txt)
-chmod 644 "$APK" "$ROOT/build/release/"* 2>/dev/null || true
-printf '\nAPK: %s\nRelease-Signaturschlüssel (privat, nicht im Repository): %s\n' "$APK" "$KEYSTORE"
-printf 'Geprüfte Prüfsummen: %s/build/release/SHA256SUMS.txt\n' "$ROOT"
+printf '%s  %s\n' "$fingerprint" 'Mukke-Studio-signing-certificate.pem' > "$ROOT/release/SIGNING-CERTIFICATE-SHA256.txt"
+(cd "$ROOT/release" && sha256sum "$(basename "$APK")" > SHA256SUMS.txt)
+chmod 644 "$APK" "$ROOT/release/"*
+printf '\nAPK: %s\nRelease-Signaturschlüssel (privat, nicht im Repository): %s\n' "$ROOT/release/$(basename "$APK")" "$KEYSTORE"
+printf 'Geprüfte Prüfsummen: %s/release/SHA256SUMS.txt\n' "$ROOT"
